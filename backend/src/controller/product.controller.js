@@ -4,42 +4,44 @@ import { catchAsync } from "../util/catchAsync.js";
 const productService = new ProductService();
 
 export class ProductController {
+  create = catchAsync(async (req, res) => {
+    const body = req.validated.body;
+    const product = await productService.createProduct(body);
+    res.status(201).json({ success: true, data: product });
+  });
 
-    create = catchAsync(async (req, res) => {
-        const body = req.validated.body;
-        const product = await productService.createProduct(body);
-        res.status(201).json({ success: true, data: product })
-    })
+  getAll = catchAsync(async (req, res) => {
+    const filters = req.validated.query;
 
-    getAll = catchAsync(async (req, res) => {
-        const filters = req.validated.query;
+    const result = await productService.getAllProduct(filters);
 
-        const result = await productService.getAllProduct(filters);
-
-        res.status(200).json({
-            success: true,
-            data: result
-        });
+    res.status(200).json({
+      success: true,
+      data: result,
     });
+  });
 
-    getById = catchAsync(async (req, res) => {
-        const id = req.validated.params.id;
-        const product = await productService.getProductById(id);
-        res.json({ success: true, data: product });
+  getById = catchAsync(async (req, res) => {
+    const id = req.validated.params.id;
+    const product = await productService.getProductById(id);
+    res.json({ success: true, data: product });
+  });
+  update = catchAsync(async (req, res) => {
+    const id = req.validated.params.id;
+    const body = req.validated.body;
+    const product = await productService.updateProduct(id, body);
+    res.json({ success: true, data: product });
+  });
+
+  delete = catchAsync(async (req, res) => {
+    const id = Number(req.validated.params.id);
+
+    const product = await productService.deleteProduct(id);
+
+    res.status(200).json({
+      success: true,
+      message: "Product deleted successfully",
+      data: product,
     });
-    update = catchAsync(async (req, res) => {
-
-        const id = req.validated.params.id;
-        const body = req.validated.body;
-        const product = await productService.updateProduct(id, body);
-        res.json({ success: true, data: product });
-    });
-
-    delete = catchAsync(async (req, res) => {
-        const id = req.validated.params.id;
-        await productService.deleteProduct(id);
-        res.json({ success: true, message: "Product deleted successfully" });
-    });
-
-
+  });
 }

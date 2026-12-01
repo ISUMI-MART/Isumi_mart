@@ -59,7 +59,7 @@ export class ProductRepository {
 
   async deleteProduct(id) {
     return await prisma.product.delete({
-      where: { id },
+      where: { id:Number(id) },
       data:{
         isActive: false,
       }
