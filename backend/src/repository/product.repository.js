@@ -60,6 +60,9 @@ export class ProductRepository {
   async deleteProduct(id) {
     return await prisma.product.delete({
       where: { id },
+      data:{
+        isActive: false,
+      }
     });
   }
 
@@ -73,7 +76,7 @@ export class ProductRepository {
       categorySlug,
     } = filters;
 
-    const where = {};
+    const where = { isActive: true,};
 
     if (search) {
       where.OR = [
