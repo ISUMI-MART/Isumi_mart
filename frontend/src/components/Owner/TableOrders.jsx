@@ -67,8 +67,7 @@ return (
               "ASSIGNED",
             ].includes(order.status);
 
-            const address =
-              order.deliveryAddress || order.address?.street || "";
+            const address =order.deliveryAddress || order.address?.street || "";
 
             const phone = order.phoneNumber || order.address?.phone || "";
 

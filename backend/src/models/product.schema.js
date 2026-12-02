@@ -57,7 +57,7 @@ export const getProductsQuerySchema = z.object({
       .optional()
       .default("10")
       .transform((val) =>
-        Math.min(50, Math.max(1, parseInt(val, 10) || 10))
+        Math.min(1000, Math.max(1, parseInt(val, 10) || 10))
       ),
 
     sortBy: z

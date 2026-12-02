@@ -50,11 +50,23 @@ function Inventory() {
 
       const result = await getProducts({
         page: 1,
-        limit: 50,
+        limit: 1000,
       });
 
-      console.log("Products API response:", result);
-      console.log("First product:", result.products?.[0]);
+      // console.log("Products API response:", result);
+      // console.log("First product:", result.products?.[0]);
+      console.log("ALL PRODUCTS:", result.products);
+
+result.products?.forEach((product) => {
+  console.log(
+    product.id,
+    product.name,
+    "active:",
+    product.isActive,
+    "category:",
+    product.category
+  );
+});
 
       setProducts(result.products || []);
     } catch (err) {
@@ -635,7 +647,7 @@ function Inventory() {
                           </div>
                         </td>
 
-                        <td>{product.category || "-"}</td>
+                        <td>{product.category?.name || "-"}</td>
 
                         <td>Rs. {Number(product.price).toFixed(2)}</td>
 
