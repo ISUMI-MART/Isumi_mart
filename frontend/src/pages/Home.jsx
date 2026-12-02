@@ -19,7 +19,7 @@ function Home({ addToCart }) {
         setError("");
 
         const [productResult, categoryData] = await Promise.all([
-          getProducts({ page: 1, limit: 50 }),
+          getProducts({ page: 1, limit: 1000 }),
           getCategories(),
         ]);
 
@@ -199,7 +199,7 @@ function Home({ addToCart }) {
 
               return (
                 <Link
-                  to={`/products?category=${encodeURIComponent(category.slug)}`}
+                  to={`/products?category=${encodeURIComponent(category.slug.trim())}`}
                   className="category-card"
                   key={category.id}
                 >
