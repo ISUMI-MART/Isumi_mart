@@ -323,8 +323,33 @@ export async function updateCartItem(productId, quantity) {
     body: JSON.stringify({ quantity }),
   });
 
-  const data = await response.json();
+  // const data = await response.json();
 
+  const handleResponse = async (response) => {
+  const contentType = response.headers.get("content-type") || "";
+
+  let data;
+
+  if (contentType.includes("application/json")) {
+    data = await response.json();
+  } else {
+    const text = await response.text();
+
+    console.error("Non-JSON server response:", text);
+
+    throw new Error(
+      "Unable to update your cart. Please try again."
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || data.error || "Unable to update your cart."
+    );
+  }
+
+  return data;
+};
   if (!response.ok) {
     throw new Error(data.message || "Failed to update cart");
   }
