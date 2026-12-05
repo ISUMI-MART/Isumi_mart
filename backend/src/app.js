@@ -40,6 +40,24 @@ app.use((req, res) => {
   });
 });
 
+app.use((err, req, res, next) => {
+  console.error("API Error:", err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const statusCode = err.statusCode || 500;
+
+  res.status(statusCode).json({
+    success: false,
+    message:
+      statusCode >= 500
+        ? "Internal server error. Please try again later."
+        : err.message || "Something went wrong.",
+  });
+});
+
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server is running on 🚀 http://localhost:${PORT}`);
 });
