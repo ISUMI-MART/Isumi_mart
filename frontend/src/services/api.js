@@ -315,43 +315,28 @@ export async function addCartItem(productId, quantity = 1) {
 // UPDATE QUANTITY
 
 export async function updateCartItem(productId, quantity) {
-  const token = localStorage.getItem("token");
-
   const response = await fetch(`${API_URL}/carts/${productId}`, {
     method: "PUT",
     headers: getAuthHeaders(),
     body: JSON.stringify({ quantity }),
   });
 
-  // const data = await response.json();
-
-  const handleResponse = async (response) => {
   const contentType = response.headers.get("content-type") || "";
 
-  let data;
+  let data = {};
 
   if (contentType.includes("application/json")) {
     data = await response.json();
   } else {
     const text = await response.text();
 
-    console.error("Non-JSON server response:", text);
+    console.error("Unexpected server response:", text);
 
-    throw new Error(
-      "Unable to update your cart. Please try again."
-    );
+    throw new Error("Unable to update cart. Please try again.");
   }
 
   if (!response.ok) {
-    throw new Error(
-      data.message || data.error || "Unable to update your cart."
-    );
-  }
-
-  return data;
-};
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to update cart");
+    throw new Error(data.message || "Failed to update cart.");
   }
 
   return data;
@@ -448,13 +433,11 @@ export const updateOrderStatus = async (orderId, status, extraData = {}) => {
   }
 
   return data;
-
 }; // CUSTOMER - CANCEL ORDER
 
 export const cancelOrder = async (orderId) => {
   return await updateOrderStatus(orderId, "CANCELLED");
 };
-
 
 // OWNER - STOCK
 
@@ -678,7 +661,6 @@ export const assignDeliveryAgent = async (orderId, deliveryAgentId) => {
 };
 
 // OWNER - WALK-IN SALES
-
 
 export const getWalkInSales = async () => {
   const response = await fetch(`${API_URL}/walk-in-sales`, {
