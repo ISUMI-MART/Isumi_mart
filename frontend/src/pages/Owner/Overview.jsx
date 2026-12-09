@@ -30,14 +30,7 @@ function Overview() {
         setLoading(true);
         setError("");
 
-        const [productsResponse, ordersResponse, stockResponse] =
-          await Promise.all([getProducts(), getOrders(), getStock()]);
-
-        console.log("Products:", productsResponse);
-
-        console.log("Orders:", ordersResponse);
-
-        console.log("Stock:", stockResponse);
+        const [productsResponse, ordersResponse, stockResponse] =await Promise.all([getProducts(), getOrders(), getStock()]);
 
         const productsData = Array.isArray(productsResponse)
           ? productsResponse

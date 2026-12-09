@@ -1,14 +1,16 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { UserRepository } from "../repository/user.repository.js";
-import { NotFoundError } from "../errors/appError.js";
+import {
+  NotFoundError,
+  BadRequestError,
+  ConflictError,
+} from "../errors/appError.js";
 import { prisma } from "../config/Prisma.js";
-
 
 const userRepository = new UserRepository();
 
 export class UserService {
-
   async createUserProfile(userId) {
     const user = await userRepository.findById(userId);
 
@@ -19,42 +21,39 @@ export class UserService {
     return user;
   }
 
-
   async getUserProfile(userId) {
     const user = await userRepository.findById(userId);
 
     if (!user) {
-      throw new NotFoundError("Not Found")
+      throw new NotFoundError("Not Found");
     }
-    return user
+    return user;
   }
 
   async updateUser(userId, data) {
     const updatedUser = await userRepository.findById(userId);
 
     if (!updatedUser) {
-      throw new NotFoundError("User Not Found")
+      throw new NotFoundError("User Not Found");
     }
-    return await userRepository.updateUser(userId, data)
+    return await userRepository.updateUser(userId, data);
   }
 
   async deleteUser(userId) {
     const user = await userRepository.findById(userId);
 
     if (!user) {
-      throw new NotFoundError("User not found")
+      throw new NotFoundError("User not found");
     }
-    return await userRepository.deleteUser(userId)
-
+    return await userRepository.deleteUser(userId);
   }
-async createDeliveryAgent({
+  async createDeliveryAgent({
     email,
     userName,
     password,
     firstName,
     lastName,
   }) {
-   
     if (
       typeof email !== "string" ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -69,9 +68,7 @@ async createDeliveryAgent({
     }
 
     if (typeof password !== "string" || password.length < 8) {
-      throw new BadRequestError(
-        "Password must be at least 8 characters"
-      );
+      throw new BadRequestError("Password must be at least 8 characters");
     }
 
     const existingUser = await userRepository.findByEmail(email);
@@ -92,66 +89,66 @@ async createDeliveryAgent({
         role: "DELIVERY_AGENT",
       });
     } catch (error) {
-
       if (error.code === "P2002") {
-        throw new ConflictError(
-          "Email is already registered"
-        );
+        throw new ConflictError("Email is already registered");
       }
 
       throw error;
     }
   }
 
-async getDeliveryAgents() {
-  const agents = await userRepository.getDeliveryAgents();
+  async getDeliveryAgents() {
+    const agents = await userRepository.getDeliveryAgents();
 
-  return agents.map((agent) => {
-    const assignedOrders = agent.assignedDeliveries.length;
+    return agents.map((agent) => {
+      const assignedOrders = agent.assignedDeliveries.length;
 
-    return {
-      id: agent.id,
-      agentCode: agent.agentCode,
-      name:
-        [agent.firstName, agent.lastName]
-          .filter(Boolean)
-          .join(" ") || agent.userName,
-      email: agent.email,
-      phone: agent.phone,
-      assignedOrders,
-      status: assignedOrders > 0 ? "On delivery" : "Available",
-    };
-  });
-}
-async deleteDeliveryAgent(agentId) {
-    const id = Number(agentId);
-
-    if (!Number.isInteger(id) || id <= 0) {
-        throw new BadRequestError("Invalid delivery agent ID");
-    }
-
-    const agent = await userRepository.findById(id);
-
-    if (!agent || agent.role !== "DELIVERY_AGENT") {
-        throw new NotFoundError("Delivery agent not found");
-    }
-
-    const activeOrders = await prisma.order.count({
-        where: {
-            deliveryAgentId: id,
-            status: {
-                notIn: ["DELIVERED", "CANCELLED", "DELIVERY_FAILED"],
-            },
-        },
+      return {
+        id: agent.id,
+        agentCode: agent.agentCode,
+        name:
+          [agent.firstName, agent.lastName].filter(Boolean).join(" ") ||
+          agent.userName,
+        email: agent.email,
+        phone: agent.phone,
+        assignedOrders,
+        status: assignedOrders > 0 ? "On delivery" : "Available",
+      };
     });
+  }
+  async deleteDeliveryAgent(agentId) {
+    try {
+      const id = Number(agentId);
 
-    if (activeOrders > 0) {
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new BadRequestError("Invalid delivery agent ID");
+      }
+
+      const agent = await userRepository.findById(id);
+
+      if (!agent || agent.role !== "DELIVERY_AGENT") {
+        throw new NotFoundError("Delivery agent not found");
+      }
+
+      const activeOrders = await prisma.order.count({
+        where: {
+          deliveryAgentId: id,
+          status: {
+            notIn: ["DELIVERED", "CANCELLED", "DELIVERY_FAILED"],
+          },
+        },
+      });
+
+      if (activeOrders > 0) {
         throw new ConflictError(
-            "Please reassign or complete this agent's active orders before deleting the account."
+          "Please reassign or complete this agent's active orders before deleting the account.",
         );
+      }
+
+      return await userRepository.deleteDeliveryAgent(id);
+    } catch (error) {
+      console.error("Delete delivery agent service error:", error);
+      throw error;
     }
-
-    return await userRepository.deleteDeliveryAgent(id);
-}
-
+  }
 }
