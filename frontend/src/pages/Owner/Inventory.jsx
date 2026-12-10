@@ -31,6 +31,8 @@ function Inventory() {
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 15;
 
+  const [query, setQuery] = useState("");
+
   const emptyForm = {
     name: "",
     description: "",
@@ -181,22 +183,43 @@ function Inventory() {
   };
 
   // STOCK CALCULATIONS
+  // STOCK CALCULATIONS
   const lowStock = products.filter(
-    (product) => product.available > 0 && product.stock === "Low Stock",
+    (product) => product.available > 0 && product.stock === "Low Stock"
   );
 
+  const outOfStock = products.filter(
+    (product) => product.available <= 0
+  );
+
+  // SEARCH PRODUCTS
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = [
+      product.id,
+      product.name,
+      product.status,
+      product.category,
+      product.stock,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+
+    return matchesSearch;
+  });
+
   // PAGINATION
-  const totalPages = Math.ceil(products.length / productsPerPage);
+  const totalPages = Math.ceil(
+    filteredProducts.length / productsPerPage
+  );
 
   const startIndex = (currentPage - 1) * productsPerPage;
 
-  const currentProducts = products.slice(
+  const currentProducts = filteredProducts.slice(
     startIndex,
-    startIndex + productsPerPage,
+    startIndex + productsPerPage
   );
-
-  const outOfStock = products.filter((product) => product.available <= 0);
-
   // OPEN STOCK UPDATE FORM
   const handleOpenStockForm = (product) => {
     setSelectedStockProduct(product);
@@ -588,16 +611,31 @@ function Inventory() {
 
           <div className="panel">
             <div className="panelhead">
+
               <div>
                 <h3>Stock overview</h3>
+                <span className="muted">{filteredProducts.length} products</span>
+              </div>
+              <div className="filters">
 
-                <span className="muted">{products.length} products</span>
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  className="field search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                />
               </div>
             </div>
 
-            {products.length === 0 ? (
+            {filteredProducts.length === 0 ? (
               <div className="empty">
-                No products found. Add your first product.
+                {query
+                  ? "No matching products found."
+                  : "No products found. Add your first product."}
               </div>
             ) : (
               <div className="tablewrap">
@@ -646,13 +684,12 @@ function Inventory() {
 
                         <td>
                           <span
-                            className={`pill ${
-                              product.stock === "Out of Stock"
-                                ? "red"
-                                : product.stock === "Low Stock"
-                                  ? "orange"
-                                  : ""
-                            }`}
+                            className={`pill ${product.stock === "Out of Stock"
+                              ? "red"
+                              : product.stock === "Low Stock"
+                                ? "orange"
+                                : ""
+                              }`}
                           >
                             {product.stock}
                           </span>
