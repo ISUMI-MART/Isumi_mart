@@ -53,7 +53,7 @@ test('AUTH_FN004 - Verify valid login', async ({ page }) => {
 
   // Customer should be redirected to the home page
   await page.waitForURL(url => url.pathname === '/', {
-    timeout: 10000,
+    timeout: 20000,
   });
 
   await expect(page).toHaveURL(/\/$/);

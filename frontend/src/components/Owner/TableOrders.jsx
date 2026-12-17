@@ -21,22 +21,22 @@ function TableOrders({
 
   const [currentPage, setCurrentPage] = useState(1);
 
-const ordersPerPage = 5;
+  const ordersPerPage = 5;
 
-const totalPages = Math.ceil(orders.length / ordersPerPage);
+  const totalPages = Math.ceil(orders.length / ordersPerPage);
 
-const startIndex = (currentPage - 1) * ordersPerPage;
+  const startIndex = (currentPage - 1) * ordersPerPage;
 
-const currentOrders = orders.slice(
+  const currentOrders = orders.slice(
     startIndex,
     startIndex + ordersPerPage
-);
+  );
 
-useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
-}, [orders.length]);
+  }, [orders.length]);
 
-return (
+  return (
     <div className="tablewrap">
       <table>
         <thead>
@@ -67,7 +67,7 @@ return (
               "ASSIGNED",
             ].includes(order.status);
 
-            const address =order.deliveryAddress || order.address?.street || "";
+            const address = order.deliveryAddress || order.address?.street || "";
 
             const phone = order.phoneNumber || order.address?.phone || "";
 
@@ -80,8 +80,7 @@ return (
                 .join(" ") ||
               order.deliveryAgent?.userName ||
               "Unassigned";
-
-            // const isFinalOrder = finalStatuses.includes(order.status);
+           
             const isFinalOrder = !ownerCanUpdate;
 
             return (
@@ -126,15 +125,12 @@ return (
                       <div className="agent-avatar">
                         {agentName !== "Unassigned"
                           ? agentName.charAt(0).toUpperCase()
-                          : "?"}
+                          : "!"}
                       </div>
 
                       <div className="agent-details">
                         <strong>{agentName}</strong>
-                        <small>
-                          {order.deliveryAgent
-                            ? "Assigned agent"
-                            : "Not assigned"}
+                        <small>{order.deliveryAgent ? "Assigned agent" : "Not assigned"}
                         </small>
                       </div>
                     </div>
@@ -227,34 +223,34 @@ return (
         </tbody>
       </table>
       {orders.length === 0 && (
-    <div className="empty">No matching orders.</div>
-)}
+        <div className="empty">No matching orders.</div>
+      )}
 
-{totalPages > 1 && (
-    <div className="pagination">
-        <button
+      {totalPages > 1 && (
+        <div className="pagination">
+          <button
             className="btn light"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((prev) => prev - 1)}
-        >
+          >
             Previous
-        </button>
+          </button>
 
-        <span>
+          <span>
             Page {currentPage} of {totalPages}
-        </span>
+          </span>
 
-        <button
+          <button
             className="btn light"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((prev) => prev + 1)}
-        >
+          >
             Next
-        </button>
-    </div>
-)}
+          </button>
+        </div>
+      )}
 
-      {orders.length === 0 && <div className="empty">No matching orders.</div>}
+      {/* {orders.length === 0 && <div className="empty">No matching orders.</div>} */}
     </div>
   );
 }
